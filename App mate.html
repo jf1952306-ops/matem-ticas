@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pensamiento Matemático III - Calculadora de Límites</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.6.0/math.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        /* --- ESTILOS INICIALES --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Arial', sans-serif; overflow-x: hidden; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); min-height: 100vh; display: flex; justify-content: center; align-items: center; transition: all 1s ease-in-out; }
+        .container { position: relative; width: 90%; max-width: 1000px; height: 700px; background: #2d3436; border-radius: 20px; overflow: hidden; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5); transition: transform 1s ease-in-out, opacity 0.5s; }
+        /* Pizarra de fondo */
+        .chalkboard { position: absolute; width: 100%; height: 100%; background: linear-gradient(135deg, #2d3436 0%, #1e272e 100%); }
+        /* Elementos de pizarra, figuras, tarjeta y animaciones */
+        .chalk-element { position: absolute; color: rgba(255, 255, 255, 0.6); font-family: 'Courier New', monospace; animation: fadeInOut 4s infinite; }
+        .formula1 { top: 10%; left: 5%; font-size: 1.5em; animation-delay: 0s; }
+        .formula2 { top: 15%; right: 8%; font-size: 1.3em; animation-delay: 1s; }
+        .formula3 { bottom: 15%; left: 8%; font-size: 1.4em; animation-delay: 2s; }
+        .formula4 { bottom: 10%; right: 10%; font-size: 1.2em; animation-delay: 3s; }
+        .geometric { position: absolute; opacity: 0.3; }
+        .triangle { top: 8%; left: 25%; width: 0; height: 0; border-left: 40px solid transparent; border-right: 40px solid transparent; border-bottom: 70px solid rgba(255, 255, 255, 0.3); animation: rotate 8s linear infinite; }
+        .rectangle { top: 5%; left: 8%; width: 80px; height: 50px; border: 3px dashed rgba(255, 255, 255, 0.3); animation: pulse 3s ease-in-out infinite; }
+        .card { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 85%; max-width: 700px; background: white; border-radius: 20px; padding: 60px 40px; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.4); animation: slideIn 1s ease-out; clip-path: polygon(0 5%, 5% 0, 95% 0, 100% 5%, 100% 95%, 95% 100%, 5% 100%, 0 95%); }
+        .card-header { position: absolute; top: 20px; left: 50%; transform: translateX(-50%); text-align: center; width: 90%; background: linear-gradient(90deg, rgba(58, 123, 213, 0.7), rgba(231, 76, 60, 0.7)); padding: 12px 20px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2); border-bottom: 3px solid rgba(255, 255, 255, 0.3); animation: fadeInDown 1s ease-out; }
+        .grupo { font-size: 2.4em; font-weight: bold; color: white; font-family: 'Georgia', serif; text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.3); letter-spacing: 2px; }
+        .maestra { font-size: 1.8em; color: white; font-family: 'Georgia', serif; text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.3); letter-spacing: 1px; }
+        .tech-logo { position: absolute; top: 40px; left: 40px; width: 80px; height: 80px; animation: float 3s ease-in-out infinite; }
+        .gear { position: relative; width: 100%; height: 100%; }
+        .gear-icon { position: absolute; width: 100%; height: 100%; background: linear-gradient(135deg, #00d2ff 0%, #3a7bd5 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; animation: rotateGear 4s linear infinite; }
+        .gear-inner { width: 60%; height: 60%; background: white; border-radius: 50%; }
+        .circuit { position: absolute; width: 100%; height: 100%; }
+        .circuit-line { position: absolute; background: linear-gradient(90deg, #667eea 0%, #764ba2 100%); animation: pulse 2s ease-in-out infinite; }
+        .line1 { width: 3px; height: 30px; top: -10px; left: 50%; transform: translateX(-50%); }
+        .line2 { width: 30px; height: 3px; right: -10px; top: 50%; transform: translateY(-50%); }
+        .line3 { width: 3px; height: 30px; bottom: -10px; left: 50%; transform: translateX(-50%); animation-delay: 0.5s; }
+        .line4 { width: 30px; height: 3px; left: -10px; top: 50%; transform: translateY(-50%); animation-delay: 1s; }
+        .circuit-node { position: absolute; width: 10px; height: 10px; background: #764ba2; border-radius: 50%; animation: blink 1s infinite; }
+        .node1 { top: -8px; left: 50%; transform: translateX(-50%); }
+        .node2 { right: -8px; top: 50%; transform: translateY(-50%); animation-delay: 0.3s; }
+        .node3 { bottom: -8px; left: 50%; transform: translateX(-50%); animation-delay: 0.6s; }
+        .node4 { left: -8px; top: 50%; transform: translateY(-50%); animation-delay: 0.9s; }
+        .title-container { text-align: center; margin-top: 100px; }
+        .title { font-size: 4em; font-weight: 300; color: #2d3436; font-family: 'Brush Script MT', cursive; margin: 0; animation: slideUp 1s ease-out; position: relative; display: inline-block; }
+        .title span { display: inline-block; animation: bounceLetters 2s ease-in-out infinite; }
+        .title span:nth-child(1) { animation-delay: 0s; }
+        .title span:nth-child(2) { animation-delay: 0.1s; }
+        .title span:nth-child(3) { animation-delay: 0.2s; }
+        .title span:nth-child(4) { animation-delay: 0.3s; }
+        .title span:nth-child(5) { animation-delay: 0.4s; }
+        .title span:nth-child(6) { animation-delay: 0.5s; }
+        .title span:nth-child(7) { animation-delay: 0.6s; }
+        .title span:nth-child(8) { animation-delay: 0.7s; }
+        .title span:nth-child(9) { animation-delay: 0.8s; }
+        .title span:nth-child(10) { animation-delay: 0.9s; }
+        .title span:nth-child(11) { animation-delay: 1s; }
+        .subtitle { font-size: 5em; font-weight: 300; color: #2d3436; font-family: 'Brush Script MT', cursive; margin: -20px 0 0 0; animation: slideUp 1s ease-out 0.3s backwards; }
+        .version { font-size: 2em; color: #636e72; font-weight: bold; margin-left: 10px; animation: fadeIn 2s ease-out; }
+        .calculadora-button { text-align: center; margin-top: 30px; }
+        #calculadoraButton { padding: 12px 30px; font-size: 1.2em; background: linear-gradient(135deg, #00d2ff, #3a7bd5); color: white; border: none; border-radius: 50px; cursor: pointer; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2); transition: all 0.3s ease; }
+        #calculadoraButton:hover { transform: scale(1.05); }
+        .ruler { position: absolute; bottom: 40px; right: 40px; width: 150px; height: 150px; animation: rotate 10s linear infinite reverse; }
+        .ruler-triangle { width: 0; height: 0; border-left: 150px solid transparent; border-bottom: 150px solid rgba(0, 210, 255, 0.3); position: relative; }
+        .ruler-marks { position: absolute; bottom: 10px; left: 10px; }
+        .mark { width: 2px; height: 10px; background: rgba(255, 255, 255, 0.6); margin: 5px 0; }
+        .particle { position: absolute; width: 4px; height: 4px; background: rgba(255, 255, 255, 0.5); border-radius: 50%; animation: floatParticle 5s infinite; }
+        /* Animaciones */
+        @keyframes slideIn { from { transform: translate(-50%, -50%) scale(0.8); opacity: 0; } to { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+        @keyframes slideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes fadeInDown { from { opacity: 0; transform: translateX(-50%) translateY(-20px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+        @keyframes fadeInOut { 0%, 100% { opacity: 0.3; } 50% { opacity: 0.7; } }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        @keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes rotateGear { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes pulse { 0%, 100% { opacity: 0.5; transform: scale(1); } 50% { opacity: 1; transform: scale(1.05); } }
+        @keyframes blink { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+        @keyframes bounceLetters { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+        @keyframes floatParticle { 0% { transform: translateY(0) translateX(0); opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { transform: translateY(-500px) translateX(100px); opacity: 0; } }
+        /* Estilos de la Pantalla Secundaria (Calculadora) */
+        #calculadora-page { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-image: url('https://images.unsplash.com/photo-1506748686214-e9df14d4d9d0?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80'); background-size: cover; background-position: center; background-repeat: no-repeat; padding-top: 10px; color: white; z-index: 10; opacity: 0; pointer-events: none; display: flex; flex-direction: column; align-items: center; overflow-y: auto; transition: opacity 0.5s ease-out; }
+        .page-transition { transform: scale(1.5); opacity: 0; }
+        .page-show { opacity: 1 !important; pointer-events: auto !important; }
+        .reloj-fecha-container { position: fixed; bottom: 15px; left: 20px; background-color: rgba(0, 0, 0, 0.6); padding: 10px 15px; border-radius: 8px; font-family: 'Courier New', monospace; text-align: center; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3); z-index: 100; min-width: 200px; color: white; }
+        .hora { font-size: 1.4em; font-weight: bold; color: #f1c40f; margin-bottom: 5px; }
+        .fecha { font-size: 0.9em; color: #ecf0f1; font-family: 'Arial', sans-serif; }
+        .titulo-calc { font-size: 2.8em; font-weight: bold; font-style: italic; text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.8); margin: 40px 0 30px 0; text-align: center; }
+        .contenedor-principal-calc { display: flex; justify-content: center; align-items: flex-start; width: 95%; max-width: 1200px; gap: 30px; margin-top: 10px; flex-wrap: wrap; }
+        .seccion-calc { display: flex; flex-direction: column; align-items: center; margin-bottom: 20px; }
+        /* Estilo de la calculadora */
+        .calculadora-card { background-color: rgba(51, 51, 51, 0.85); border-radius: 20px; padding: 20px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3); width: 320px; }
+        .pantalla { background-color: #eee; color: #333; border-radius: 10px; padding: 20px; margin-bottom: 20px; text-align: right; font-size: 2em; height: 40px; display: flex; justify-content: flex-end; align-items: center; }
+        .botones-calc { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+        .botones-calc button { border: none; border-radius: 10px; padding: 20px; font-size: 1.2em; cursor: pointer; background-color: #4a4a4a; color: white; transition: all 0.2s; }
+        .botones-calc button:hover { background-color: #666; }
+        .operador { background-color: #ff9500 !important; }
+        .operador:hover { background-color: #ffaa33 !important; }
+        .igual { background-color: #ff9500 !important; grid-column: span 2; }
+        .limpiar { background-color: #a5a5a5 !important; color: black !important; }
+        .limpiar:hover { background-color: #c5c5c5 !important; }
+        .texto-central { width: 350px; padding: 25px; background-color: rgba(0, 0, 0, 0.7); border-radius: 10px; font-size: 1.15em; text-align: center; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3); font-style: italic; line-height: 1.6; margin: 0 20px; color: white; }
+        .menu-botones { display: flex; flex-direction: column; gap: 20px; }
+        .menu-boton { background-color: rgba(51, 51, 51, 0.85); border: none; border-radius: 8px; padding: 20px; font-size: 1.2em; cursor: pointer; color: white; transition: all 0.2s; width: 220px; text-align: center; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2); font-weight: bold; }
+        .menu-boton:hover { background-color: #ff9500; transform: scale(1.03); box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3); }
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0, 0, 0, 0.7); }
+        .modal-content { background-color: white; margin: 2% auto; padding: 30px; border-radius: 12px; width: 90%; max-width: 800px; max-height: 90vh; overflow-y: auto; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2); color: black; }
+        .close { color: #aaa; float: right; font-size: 28px; font-weight: bold; cursor: pointer; }
+        .close:hover { color: black; }
+        .modal-content h2 { color: #ff9500; text-align: center; margin-bottom: 25px; }
+        .input-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: 15px;}
+        .input-group label { font-weight: 600; color: #2c3e50; font-size: 1.05em; }
+        input[type="text"], select { padding: 12px 15px; border: 1px solid #ddd; border-radius: 6px; font-size: 1em; width: 100%; max-width: 400px; transition: border-color 0.2s; }
+        .ejemplo { font-style: italic; color: #7f8c8d; font-size: 0.9em; margin-top: 5px; margin-left: 5px; }
+        .botones-container { display: flex; justify-content: center; gap: 15px; margin: 20px 0; flex-wrap: wrap; }
+        .boton-calcular { background-color: #2ecc71; color: white; border: none; border-radius: 6px; padding: 12px 25px; font-size: 1.1em; cursor: pointer; transition: all 0.2s; font-weight: 600; min-width: 150px; text-align: center; }
+        .boton-calcular:hover { background-color: #27ae60; transform: translateY(-2px); }
+        .resultado-container { margin-top: 20px; padding: 20px; background-color: #f8f9fa; border-radius: 8px; border-left: 4px solid #3498db; }
+        .resultado-titulo { font-weight: 600; color: #2c3e50; margin-bottom: 10px; font-size: 1.1em; display: flex; align-items: center; gap: 10px; }
+        .resultado-valor { font-size: 1.3em; color: #e74c3c; font-weight: bold; margin: 10px 0; padding: 10px; background-color: rgba(231, 76, 60, 0.1); border-radius: 4px; display: inline-block; }
+        .detalles { font-size: 0.95em; color: #7f8c8d; line-height: 1.5; margin-top: 10px; }
+        .error { color: #e74c3c; font-weight: 600; }
+        .funciones-comunes { margin-top: 25px; padding-top: 15px; border-top: 1px dashed #cccccc; }
+        .funciones-comunes h3 { color: #2c3e50; margin-bottom: 10px; font-size: 1.1em; }
+        .funcion-btn { display: inline-block; padding: 8px 12px; margin: 5px; background-color: #e0f7fa; color: #00796b; border: 1px solid #b2dfdb; border-radius: 4px; cursor: pointer; font-size: 0.9em; transition: all 0.2s; }
+        .funcion-btn:hover { background-color: #b2dfdb; }
+        .grafica-container { width: 100%; height: 350px; background-color: #ffffff; border-radius: 6px; margin: 20px 0; position: relative; border: 1px solid #ffffff; overflow: hidden; }
+        .nota { font-size: 0.85em; color: #7f8c8d; font-style: italic; margin-top: 15px; text-align: center; }
+        .tabla-valores-container { margin: 20px 0; overflow-x: auto; }
+        .tabla-valores { width: 100%; border-collapse: collapse; margin: 0 auto; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); border-radius: 8px; overflow: hidden; }
+        .tabla-valores th { background-color: #3498db; color: white; font-weight: 600; padding: 12px 15px; text-align: center; }
+        .tabla-valores td { padding: 10px 15px; text-align: center; border-bottom: 1px solid #dddddd; color: black; background-color: #f7f7f7; }
+        .tabla-valores tr:nth-child(even) td { background-color: #ffffff; }
+        .tabla-valores tr:hover td { background-color: #e9ecef; }
+        .tabla-valores caption { font-weight: 600; padding: 10px; text-align: left; caption-side: top; color: #2c3e50; }
+        /* Estilos específicos para el límite que puede ser un número o un infinito */
+        /* Contenedor flexible para el input de límite */
+        .limite-flex-container {
+            display: flex;
+            gap: 10px; /* Espacio entre los elementos */
+            align-items: flex-end; /* Alinear los elementos por la parte inferior */
+        }
+        /* Estilos para el campo de texto (para límites numéricos) */
+        #limiteValorInput {
+            flex-grow: 1; /* Para que el input se expanda */
+            width: 100%;
+            max-width: 250px; /* Límite para que no ocupe todo */
+        }
+        /* Estilos para el select de infinito/finito */
+        #limiteTipoSelect {
+            flex-grow: 0;
+            width: 140px; /* Ancho fijo para el select */
+        }
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .contenedor-principal-calc {
+                flex-direction: column;
+                align-items: center;
+                gap: 20px;
+            }
+            .texto-central {
+                margin: 0;
+            }
+        }
+        @media (max-width: 768px) {
+            .container { width: 95%; height: 600px; }
+            .card { padding: 40px 20px; }
+            .title { font-size: 2.5em; }
+            .subtitle { font-size: 3em; }
+            .grupo, .maestra { font-size: 1.5em; }
+            .tech-logo { width: 60px; height: 60px; top: 20px; left: 20px; }
+            .titulo-calc { font-size: 2em; margin-top: 20px; }
+            .calculadora-card { width: 280px; }
+            .pantalla { height: 40px; font-size: 1.5em; }
+            .botones-calc button { padding: 15px; font-size: 1.2em; }
+        }
+        /* --- ESTILOS PARA EL JUEGO DE LÍMITES --- */
+        /* Contenedor de la gráfica de la pregunta (mejorado) */
+        #graficaPreguntaContainer {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f0f8ff;
+            border-radius: 10px;
+            border: 2px solid #3498db;
+            display: none;
+            width: 100%;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        #graficaPreguntaCanvas {
+            width: 100% !important;
+            height: 300px !important;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        /* Estilos para el Juego */
+        .juego-container { text-align: center; padding: 20px; }
+        .juego-operacion { text-align: center; margin: 15px 0 25px 0; font-size: 2.2em; color: #34495e; font-weight: bold; }
+        .pregunta { font-size: 1.5em; font-weight: bold; margin: 20px 0 10px 0; color: #2c3e50; }
+        .opciones { display: flex; flex-direction: column; gap: 10px; margin: 20px 0; }
+        .opcion { padding: 12px; background-color: #3498db; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 1.1em; transition: all 0.2s; }
+        .opcion:hover { background-color: #2980b9; }
+        .opcion.correcta { background-color: #2ecc71; }
+        .opcion.incorrecta { background-color: #e74c3c; }
+        .resultado-juego { margin-top: 20px; font-size: 1.3em; font-weight: bold; }
+        .boton-siguiente { background-color: #ff9500; color: white; border: none; border-radius: 6px; padding: 12px 25px; font-size: 1.1em; cursor: pointer; margin-top: 20px; display: none; }
+        .boton-siguiente:hover { background-color: #e67e22; }
+        .juego-nivel-selector { display: flex; justify-content: center; gap: 15px; margin-bottom: 20px; }
+        .juego-nivel-selector button { padding: 10px 20px; font-size: 1.1em; border: 2px solid #3498db; background-color: #ecf0f1; color: #3498db; border-radius: 8px; cursor: pointer; transition: all 0.2s; font-weight: bold; }
+        .juego-nivel-selector button:hover:not(:disabled) { background-color: #3498db; color: white; }
+        .juego-nivel-selector button.activo { background-color: #2980b9; color: white; border-color: #2980b9; transform: scale(1.05); }
+        .juego-nivel-selector button:disabled { opacity: 0.5; cursor: not-allowed; border-color: #ccc; color: #7f8c8d; background-color: #f7f7f7; }
+        /* Estilo para el Modal de Inicio de Juego */
+        #iniciarJuegoModal .modal-content { max-width: 500px; text-align: center; }
+        #iniciarJuegoModal h2 { font-size: 1.8em; }
+        #nombreUsuarioInput { max-width: 100%; }
+        #iniciarJuegoBtn { margin-top: 20px; background-color: #3498db; color: white; border: none; padding: 12px 30px; border-radius: 6px; font-size: 1.1em; cursor: pointer; transition: all 0.2s; }
+        #iniciarJuegoBtn:hover { background-color: #2980b9; }
+        /* Estilo para Resultado Final */
+        .resultado-final-card { background-color: #ecf0f1; padding: 30px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1); margin-top: 20px; text-align: left; }
+        .resultado-final-card h3 { color: #2980b9; margin-bottom: 15px; font-size: 1.5em; }
+        .resultado-final-card p { font-size: 1.1em; margin: 8px 0; padding: 5px; border-bottom: 1px dashed #bdc3c7; }
+        .total-score { font-size: 1.3em; font-weight: bold; color: #2ecc71; margin-top: 15px; padding: 10px; background-color: #d1f7d9; border-radius: 5px; text-align: center; }
+        /* Contenedor de la gráfica de la pregunta (nuevo) */
+        .juego-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .score-display, .pregunta-contador { font-size: 1.2em; font-weight: bold; color: #2c3e50; }
+    </style>
+</head>
+<body>
+    <div class="container" id="main-page">
+        <div class="chalkboard">
+            <div class="chalk-element formula1">∫f(x)dx</div>
+            <div class="chalk-element formula2">lim x→∞</div>
+            <div class="chalk-element formula3">∑ᵢ₌₁ⁿ xᵢ</div>
+            <div class="chalk-element formula4">dy/dx = tan(x+y)</div>
+            <div class="geometric triangle"></div>
+            <div class="geometric rectangle"></div>
+            <div class="tech-logo">
+                <div class="gear">
+                    <div class="gear-icon">
+                        <div class="gear-inner"></div>
+                    </div>
+                    <div class="circuit">
+                        <div class="circuit-line line1"></div>
+                        <div class="circuit-line line2"></div>
+                        <div class="circuit-line line3"></div>
+                        <div class="circuit-line line4"></div>
+                        <div class="circuit-node node1"></div>
+                        <div class="circuit-node node2"></div>
+                        <div class="circuit-node node3"></div>
+                        <div class="circuit-node node4"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <div class="grupo">Grupo: 301</div>
+                    <div class="maestra">Mtra. Lucy Amairani A.R.</div>
+                </div>
+                <div class="title-container">
+                    <h1 class="title">
+                        <span>P</span><span>e</span><span>n</span><span>s</span><span>a</span><span>m</span><span>i</span><span>e</span><span>n</span><span>t</span><span>o</span>
+                    </h1>
+                    <h2 class="subtitle">
+                        Matemático <span class="version">III</span>
+                    </h2>
+                </div>
+                <div class="calculadora-button">
+                    <button
+                        id="calculadoraButton"
+                        onclick="iniciarTransicionCalculadora()"
+                    >
+                        Ingresar a la calculadora 🚀
+                    </button>
+                </div>
+            </div>
+            <div class="ruler">
+                <div class="ruler-triangle">
+                    <div class="ruler-marks">
+                        <div class="mark"></div>
+                        <div class="mark"></div>
+                        <div class="mark"></div>
+                        <div class="mark"></div>
+                        <div class="mark"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="calculadora-page" class="page-transition">
+        <div class="reloj-fecha-container">
+            <div class="hora" id="hora">00:00:00</div>
+            <div class="fecha" id="fecha">01 de enero de 2023</div>
+        </div>
+        <div class="titulo-calc">
+            Calculadora de Límites: <span>"El mundo de la codificación y las matemáticas"</span>
+        </div>
+        <div class="contenedor-principal-calc">
+            <div class="seccion-calc">
+                <div class="calculadora-card">
+                    <div class="pantalla" id="pantalla">0</div>
+                    <div class="botones-calc">
+                        <button class="boton limpiar" onclick="limpiar()">AC</button>
+                        <button class="boton" onclick="borrar()">⌫</button>
+                        <button class="boton operador" onclick="operacion('%')">%</button>
+                        <button class="boton operador" onclick="operacion('/')">/</button>
+                        <button class="boton" onclick="agregarNumero('7')">7</button>
+                        <button class="boton" onclick="agregarNumero('8')">8</button>
+                        <button class="boton" onclick="agregarNumero('9')">9</button>
+                        <button class="boton operador" onclick="operacion('*')">×</button>
+                        <button class="boton" onclick="agregarNumero('4')">4</button>
+                        <button class="boton" onclick="agregarNumero('5')">5</button>
+                        <button class="boton" onclick="agregarNumero('6')">6</button>
+                        <button class="boton operador" onclick="operacion('-')">-</button>
+                        <button class="boton" onclick="agregarNumero('1')">1</button>
+                        <button class="boton" onclick="agregarNumero('2')">2</button>
+                        <button class="boton" onclick="agregarNumero('3')">3</button>
+                        <button class="boton operador" onclick="operacion('+')">+</button>
+                        <button class="boton" onclick="agregarNumero('0')">0</button>
+                        <button class="boton" onclick="agregarNumero('.')">.</button>
+                        <button class="boton igual" onclick="calcular()">=</button>
+                    </div>
+                </div>
+            </div>
+            <div class="seccion-calc">
+                <div class="texto-central">
+                    <p>
+                        Las matemáticas son el lenguaje<br>
+                        que describe el universo en números.<br><br>
+                        La codificación es el arte<br>
+                        de traducir ese lenguaje<br>
+                        a instrucciones que las máquinas entienden.<br><br>
+                        Cada algoritmo es un teorema en acción,<br>
+                        cada línea de código, una prueba de lógica.<br>
+                        Cuando programas, estás resolviendo<br>
+                        los enigmas del mundo moderno.<br><br>
+                        Porque las matemáticas son la teoría,<br>
+                        y el código, su aplicación práctica.<br>
+                        Juntos, transforman lo abstracto<br>
+                        en soluciones tangibles.
+                    </p>
+                </div>
+            </div>
+            <div class="seccion-calc">
+                <div class="menu-botones">
+                    <button class="menu-boton" onclick="volverInicio()">Volver a Inicio 🏠</button>
+                    <button class="menu-boton" id="funcionesBtn">Calculadora de Límites 📈</button>
+                    <button class="menu-boton" id="tiposFuncionesBtn">Tipos de funciones 📚</button>
+                    <button class="menu-boton" id="juegoBtn" onclick="abrirJuegoModalInicio()">Juego 🎮</button>
+                </div>
+            </div>
+        </div>
+        <div id="limitesModal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="cerrarModal('limitesModal')">&times;</span>
+                <h2>Calculadora de Límites</h2>
+                <div class="limite-container">
+                    <div class="input-group">
+                        <label for="funcionInput">Función $f(x)$:</label>
+                        <input type="text" id="funcionInput" placeholder="Ej: (x^2 - 4) / (x - 2)" oninput="actualizarTodo()">
+                        <div class="ejemplo">Utiliza `x`, `sqrt(x)`, `log(x)`, `sin(x)`, `e^x`, `ln(x)`, `abs(x)`. Ej: (x^2 - 4) / (x - 2)</div>
+                    </div>
+                    <div class="input-group">
+                        <label for="limiteTipoSelect">Límite cuando $x \to a$:</label>
+                        <div class="limite-flex-container">
+                            <select id="limiteTipoSelect" onchange="alternarLimiteInput()">
+                                <option value="finito">Número Finito (a)</option>
+                                <option value="Infinity">Infinito Positivo (∞)</option>
+                                <option value="-Infinity">Infinito Negativo (-∞)</option>
+                            </select>
+                            <input type="text" id="limiteValorInput" placeholder="Valor de 'a' (Ej: 2, 0, -1)" oninput="actualizarTodo()">
+                        </div>
+                        <div class="ejemplo" id="limiteEjemplo">Ej: Introduce el valor de 'a' o selecciona un infinito.</div>
+                    </div>
+                    <div class="input-group">
+                        <label for="direccionSelect">Dirección (para límites laterales):</label>
+                        <select id="direccionSelect" onchange="actualizarTodo()">
+                            <option value="both">Ambas (Límite normal)</option>
+                            <option value="left">Desde la izquierda ($x \to a^-$)</option>
+                            <option value="right">Desde la derecha ($x \to a^+$)</option>
+                        </select>
+                    </div>
+                    <div class="botones-container">
+                        <button class="boton-calcular" onclick="calcularLimite()">Calcular Límite (Manual)</button>
+                    </div>
+                    <div class="resultado-container" id="resultadoLimite">
+                        <div class="resultado-titulo"><span style="color:#e74c3c;">Resultado</span></div>
+                        <div class="resultado-valor" id="valorResultado">Esperando cálculo...</div>
+                        <div class="detalles" id="detallesResultado"></div>
+                        <div class="grafica-container">
+                            <canvas id="graficaFuncion"></canvas>
+                        </div>
+                        <div class="nota">La gráfica y la tabla de valores se actualizan automáticamente al cambiar la función o el límite.</div>
+                        <div class="tabla-valores-container">
+                            <table class="tabla-valores" id="tablaValores">
+                                <caption>Valores de la Función cerca del Límite</caption>
+                                <thead>
+                                    <tr>
+                                        <th>$x$</th>
+                                        <th>$f(x)$</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="funciones-comunes">
+                        <h3>Funciones Comunes (Copia y Pega):</h3>
+                        <div style="color: black;">
+                            <span class="funcion-btn" onclick="insertarFuncion('sin(x)/x')">sin(x)/x</span>
+                            <span class="funcion-btn" onclick="insertarFuncion('(x^3 - 8) / (x - 2)')">(x^3 - 8) / (x - 2)</span>
+                            <span class="funcion-btn" onclick="insertarFuncion('1 / x')">1 / x</span>
+                            <span class="funcion-btn" onclick="insertarFuncion('log(x+1)/x')">log(x+1)/x</span>
+                            <span class="funcion-btn" onclick="insertarFuncion('e^x')">e^x</span>
+                            <span class="funcion-btn" onclick="insertarFuncion('ln(x)')">ln(x)</span>
+                            <span class="funcion-btn" onclick="insertarFuncion('sqrt(x)')">sqrt(x)</span>
+                            <span class="funcion-btn" onclick="insertarFuncion('abs(x)')">abs(x)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="tiposFuncionesModal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="cerrarModal('tiposFuncionesModal')">&times;</span>
+                <h2>Tipos de Funciones Matemáticas</h2>
+                <p style="color: black; line-height: 1.6; text-align: center;">
+                    Selecciona un PDF para ver información detallada sobre los tipos de funciones:
+                </p>
+                <div style="margin-top: 20px; display: flex; flex-direction: column; gap: 10px; align-items: center;">
+                    <!-- Lista de PDFs -->
+                    <div style="width: 100%; max-width: 500px;">
+                        <div style="background-color: #f0f0f0; padding: 10px; border-radius: 5px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;">
+                            <span style="font-weight: bold;">1. Límite de una función (Método Gráfico y Límites Laterales)</span>
+                            <button
+                                onclick="abrirPDF('Límite de una función(Metodo Grafico y Limites Laterales).pdf')"
+                                style="background-color: #3498db; color: white; border: none; padding: 5px 10px; border-radius: 3px; cursor: pointer;">
+                                Abrir PDF
+                            </button>
+                        </div>
+                        <div style="background-color: #f0f0f0; padding: 10px; border-radius: 5px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;">
+                            <span style="font-weight: bold;">2. Ley de los signos y jerarquías</span>
+                            <button
+                                onclick="abrirPDF('La ley de los signos y jerarquias.pdf')"
+                                style="background-color: #3498db; color: white; border: none; padding: 5px 10px; border-radius: 3px; cursor: pointer;">
+                                Abrir PDF
+                            </button>
+                        </div>
+                        <div style="background-color: #f0f0f0; padding: 10px; border-radius: 5px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;">
+                            <span style="font-weight: bold;">3. Métodos por Teoremas</span>
+                            <button
+                                onclick="abrirPDF('Metodos por Teoremas.pdf')"
+                                style="background-color: #3498db; color: white; border: none; padding: 5px 10px; border-radius: 3px; cursor: pointer;">
+                                Abrir PDF
+                            </button>
+                        </div>
+                        <div style="background-color: #f0f0f0; padding: 10px; border-radius: 5px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;">
+                            <span style="font-weight: bold;">4. Cálculo diferencial</span>
+                            <button
+                                onclick="abrirPDF('Calculo diferencial.pdf')"
+                                style="background-color: #3498db; color: white; border: none; padding: 5px 10px; border-radius: 3px; cursor: pointer;">
+                                Abrir PDF
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="iniciarJuegoModal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="cerrarModal('iniciarJuegoModal')">&times;</span>
+                <h2>¡Comencemos el Juego de Límites! 🚀</h2>
+                <p>Introduce tu nombre para iniciar la aventura:</p>
+                <div class="input-group" style="align-items: center;">
+                    <label for="nombreUsuarioInput">Tu Nombre:</label>
+                    <input type="text" id="nombreUsuarioInput" placeholder="Ej: Alan Turing">
+                </div>
+                <button id="iniciarJuegoBtn">Iniciar Juego</button>
+            </div>
+        </div>
+        <div id="juegoModal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="cerrarModal('juegoModal')">&times;</span>
+                <h2>Juego de Límites - Nivel <span id="nivelActualDisplay">1</span></h2>
+                <div class="juego-nivel-selector" id="nivelSelector">
+                    <button id="btnNivel1" class="activo" onclick="cambiarNivel(1)" disabled>Nivel 1</button>
+                    <button id="btnNivel2" onclick="cambiarNivel(2)" disabled>Nivel 2</button>
+                    <button id="btnNivel3" onclick="cambiarNivel(3)" disabled>Nivel 3</button>
+                </div>
+                <div class="juego-container" id="juegoContainer">
+                    <div class="juego-header">
+                        <div class="score-display">Puntuación: <span id="puntuacionJuego">0</span></div>
+                        <div class="pregunta-contador">Pregunta: <span id="preguntaActualContador">1</span>/<span id="totalPreguntasContador">10</span></div>
+                    </div>
+                    <div class="pregunta" id="preguntaTexto"></div>
+                    <div class="juego-operacion" id="juegoOperacion"></div>
+                    <div class="opciones" id="opcionesContainer"></div>
+                    <div id="graficaPreguntaContainer">
+                        <p style="color: #2c3e50; font-weight: bold; margin-bottom: 10px;">Gráfica de la Función (Nivel 1)</p>
+                        <canvas id="graficaPreguntaCanvas"></canvas>
+                    </div>
+                    <div class="resultado-juego" id="resultadoJuego"></div>
+                    <button class="boton-siguiente" id="siguientePreguntaBtn">Siguiente Pregunta</button>
+                </div>
+                <div class="resultado-final-card" id="resultadoFinalCard" style="display: none;">
+                    <h3>¡Juego Terminado! 🏆</h3>
+                    <p>Felicidades, <strong id="nombreUsuarioFinal"></strong>, has completado todos los niveles.</p>
+                    <p>Tu puntuación final es:</p>
+                    <div class="total-score" id="totalScoreFinal">0/0</div>
+                    <button class="menu-boton" style="width: 100%; margin-top: 20px;" onclick="cerrarModal('juegoModal');">Volver al Menú</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        // --- CÓDIGO JavaScript: CALCULADORA Y UTILIDADES ---
+        // Función de Reloj
+        function actualizarReloj() {
+            const ahora = new Date();
+            const opcionesHora = { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false };
+            const opcionesFecha = { year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('hora').textContent = ahora.toLocaleTimeString('es-ES', opcionesHora);
+            document.getElementById('fecha').textContent = ahora.toLocaleDateString('es-ES', opcionesFecha);
+        }
+        setInterval(actualizarReloj, 1000);
+        actualizarReloj();
+        // Funciones de Transición de Pantalla
+        function iniciarTransicionCalculadora() {
+            const mainPage = document.getElementById('main-page');
+            const calculadoraPage = document.getElementById('calculadora-page');
+            mainPage.classList.add('page-transition');
+            setTimeout(() => {
+                mainPage.style.display = 'none';
+                calculadoraPage.classList.remove('page-transition');
+                calculadoraPage.classList.add('page-show');
+            }, 500);
+        }
+        function volverInicio() {
+            const mainPage = document.getElementById('main-page');
+            const calculadoraPage = document.getElementById('calculadora-page');
+            calculadoraPage.classList.remove('page-show');
+            calculadoraPage.classList.add('page-transition');
+            setTimeout(() => {
+                calculadoraPage.style.display = 'none';
+                mainPage.style.display = 'flex';
+                setTimeout(() => {
+                    mainPage.classList.remove('page-transition');
+                }, 10);
+            }, 500);
+        }
+        // Funciones de Modales
+        document.getElementById('funcionesBtn').onclick = () => abrirModal('limitesModal');
+        document.getElementById('tiposFuncionesBtn').onclick = () => abrirModal('tiposFuncionesModal');
+        function abrirModal(id) {
+            document.getElementById(id).style.display = 'block';
+            if (id === 'limitesModal') {
+                actualizarTodo();
+            }
+        }
+        function cerrarModal(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+        // --- CÓDIGO CALCULADORA ---
+        let displayValue = '0';
+        let operator = null;
+        let firstOperand = null;
+        let waitingForSecondOperand = false;
+        function actualizarPantalla() {
+            document.getElementById('pantalla').textContent = displayValue;
+        }
+        function agregarNumero(number) {
+            if (waitingForSecondOperand) {
+                displayValue = number;
+                waitingForSecondOperand = false;
+            } else {
+                if (number === '.') {
+                    if (!displayValue.includes('.')) {
+                        displayValue += '.';
+                    }
+                } else {
+                    displayValue = displayValue === '0' ? number : displayValue + number;
+                }
+            }
+            actualizarPantalla();
+        }
+        function limpiar() {
+            displayValue = '0';
+            firstOperand = null;
+            operator = null;
+            waitingForSecondOperand = false;
+            actualizarPantalla();
+        }
+        function borrar() {
+            displayValue = displayValue.length > 1 ? displayValue.slice(0, -1) : '0';
+            actualizarPantalla();
+        }
+        function operacion(nextOperator) {
+            const inputValue = parseFloat(displayValue);
+            if (operator && waitingForSecondOperand) {
+                operator = nextOperator;
+                return;
+            }
+            if (firstOperand === null) {
+                firstOperand = inputValue;
+            } else if (operator) {
+                const result = realizarCalculo(firstOperand, inputValue, operator);
+                displayValue = String(result);
+                firstOperand = result;
+            }
+            waitingForSecondOperand = true;
+            operator = nextOperator;
+            actualizarPantalla();
+        }
+        function realizarCalculo(first, second, operator) {
+            switch (operator) {
+                case '+': return first + second;
+                case '-': return first - second;
+                case '*': return first * second;
+                case '/': return second === 0 ? 'Error' : first / second;
+                case '%': return first % second;
+                default: return second;
+            }
+        }
+        function calcular() {
+            const inputValue = parseFloat(displayValue);
+            if (firstOperand === null || operator === null) {
+                return;
+            }
+            let result = realizarCalculo(firstOperand, inputValue, operator);
+            displayValue = String(result);
+            firstOperand = null;
+            operator = null;
+            waitingForSecondOperand = false;
+            actualizarPantalla();
+        }
+        // --- CÓDIGO CALCULADORA DE LÍMITES ---
+        let chartInstance = null;
+        function alternarLimiteInput() {
+            const tipo = document.getElementById('limiteTipoSelect').value;
+            const valorInput = document.getElementById('limiteValorInput');
+            const ejemploDiv = document.getElementById('limiteEjemplo');
+            if (tipo === 'finito') {
+                valorInput.style.display = 'inline-block';
+                valorInput.disabled = false;
+                ejemploDiv.textContent = 'Ej: Introduce el valor de "a" (Ej: 2, 0, -1).';
+            } else {
+                valorInput.style.display = 'none';
+                valorInput.disabled = true;
+                valorInput.value = '';
+                ejemploDiv.textContent = `Límite al ${tipo === 'Infinity' ? 'infinito positivo (∞)' : 'infinito negativo (-∞)'}.`;
+            }
+            actualizarTodo();
+        }
+        function insertarFuncion(funcion) {
+            document.getElementById('funcionInput').value = funcion;
+            document.getElementById('limiteTipoSelect').value = 'finito';
+            document.getElementById('limiteValorInput').value = '0';
+            alternarLimiteInput();
+            actualizarTodo();
+        }
+        function parseLimite() {
+            const limiteTipo = document.getElementById('limiteTipoSelect').value;
+            if (limiteTipo === 'Infinity') return Infinity;
+            if (limiteTipo === '-Infinity') return -Infinity;
+            const limiteValor = document.getElementById('limiteValorInput').value.trim();
+            if (limiteValor === '') return null;
+            const a = math.evaluate(limiteValor);
+            if (typeof a !== 'number' || isNaN(a)) return null;
+            return a;
+        }
+        function actualizarTodo() {
+            calcularLimite(false);
+        }
+        function calcularLimite(mostrarAlerta = true) {
+            const funcionStr = document.getElementById('funcionInput').value.trim();
+            const limiteA = parseLimite();
+            const direccion = document.getElementById('direccionSelect').value;
+            const valorResultado = document.getElementById('valorResultado');
+            const detallesResultado = document.getElementById('detallesResultado');
+            const tablaBody = document.querySelector('#tablaValores tbody');
+            valorResultado.textContent = 'Calculando...';
+            detallesResultado.innerHTML = '';
+            tablaBody.innerHTML = '';
+            if (funcionStr === '' || limiteA === null) {
+                valorResultado.textContent = 'Esperando datos...';
+                detallesResultado.innerHTML = '<span class="error">Introduce una función y un límite válidos.</span>';
+                if (chartInstance) { chartInstance.destroy(); chartInstance = null; }
+                return;
+            }
+            let func;
+            try {
+                func = math.compile(funcionStr);
+            } catch (e) {
+                valorResultado.textContent = 'Error de sintaxis';
+                detallesResultado.innerHTML = `<span class="error">Error en la función: ${e.message}</span>`;
+                if (chartInstance) { chartInstance.destroy(); chartInstance = null; }
+                return;
+            }
+            const isInfiniteLimit = limiteA === Infinity || limiteA === -Infinity;
+            const epsilon = isInfiniteLimit ? 10 : 0.00001;
+            const N = 5;
+            let xValues = [];
+            let fXValues = [];
+            let tablaHTML = '';
+            let limiteFinal = NaN;
+            function evaluateAt(x) {
+                try {
+                    const result = func.evaluate({ x: x });
+                    return typeof result === 'number' ? result : NaN;
+                } catch (e) {
+                    return NaN;
+                }
+            }
+            if (isInfiniteLimit) {
+                const sign = limiteA === Infinity ? 1 : -1;
+                for (let i = 1; i <= N; i++) {
+                    const x = sign * Math.pow(10, i * 2);
+                    const f_x = evaluateAt(x);
+                    xValues.push(x);
+                    fXValues.push(f_x);
+                    tablaHTML += `<tr><td>${x.toExponential(2)}</td><td>${isFinite(f_x) ? f_x.toFixed(5) : f_x}</td></tr>`;
+                }
+            } else {
+                if (direccion === 'left' || direccion === 'both') {
+                    for (let i = N; i >= 1; i--) {
+                        const x = limiteA - epsilon * i;
+                        const f_x = evaluateAt(x);
+                        xValues.push(x);
+                        fXValues.push(f_x);
+                        tablaHTML += `<tr><td>${x.toFixed(5)}</td><td>${isFinite(f_x) ? f_x.toFixed(5) : f_x}</td></tr>`;
+                    }
+                }
+                const f_a = evaluateAt(limiteA);
+                tablaHTML += `<tr style="background-color: #ffccaa;"><td>${limiteA} (a)</td><td>${isFinite(f_a) ? f_a.toFixed(5) : f_a}</td></tr>`;
+                if (direccion === 'right' || direccion === 'both') {
+                    for (let i = 1; i <= N; i++) {
+                        const x = limiteA + epsilon * i;
+                        const f_x = evaluateAt(x);
+                        xValues.push(x);
+                        fXValues.push(f_x);
+                        tablaHTML += `<tr><td>${x.toFixed(5)}</td><td>${isFinite(f_x) ? f_x.toFixed(5) : f_x}</td></tr>`;
+                    }
+                }
+            }
+            tablaBody.innerHTML = tablaHTML;
+            if (isInfiniteLimit) {
+                const lastValue = fXValues.filter(isFinite).pop();
+                if (fXValues.includes(Infinity)) {
+                    limiteFinal = '∞';
+                } else if (fXValues.includes(-Infinity)) {
+                    limiteFinal = '-∞';
+                } else if (Math.abs(lastValue) < 0.0001) {
+                    limiteFinal = '0';
+                } else if (Math.abs(lastValue) > 1e10) {
+                    limiteFinal = lastValue > 0 ? '∞' : '-∞';
+                } else {
+                    limiteFinal = 'No Existe / Error';
+                }
+            } else {
+                if (direccion === 'both') {
+                    const limitValue = evaluateAt(limiteA);
+                    if (isFinite(limitValue)) {
+                        limiteFinal = limitValue;
+                    } else if (!isNaN(limitValue)) {
+                        limiteFinal = NaN;
+                    } else {
+                        const left_limit = evaluateAt(limiteA - epsilon);
+                        const right_limit = evaluateAt(limiteA + epsilon);
+                        if (Math.abs(left_limit - right_limit) < epsilon * 10) {
+                            limiteFinal = (left_limit + right_limit) / 2;
+                        } else if (Math.abs(left_limit) > 1e10 || Math.abs(right_limit) > 1e10) {
+                            limiteFinal = 'Infinito / No Existe';
+                        } else {
+                            limiteFinal = 'No Existe';
+                        }
+                    }
+                } else {
+                    const lastValue = fXValues.filter(isFinite).pop();
+                    if (isFinite(lastValue)) {
+                        limiteFinal = lastValue;
+                    } else if (fXValues.includes(Infinity)) {
+                        limiteFinal = '∞';
+                    } else if (fXValues.includes(-Infinity)) {
+                        limiteFinal = '-∞';
+                    } else {
+                        limiteFinal = 'No Existe / Error';
+                    }
+                }
+            }
+            const limiteDisplay = isInfiniteLimit ? (limiteA === Infinity ? '∞' : '-∞') : limiteA;
+            const direccionDisplay = direccion === 'left' ? '⁻' : (direccion === 'right' ? '⁺' : '');
+            if (limiteFinal === '0' || limiteFinal === '∞' || limiteFinal === '-∞') {
+                valorResultado.textContent = limiteFinal;
+                detallesResultado.innerHTML = `El límite es ${limiteFinal}.`;
+            } else if (typeof limiteFinal === 'number' && isFinite(limiteFinal)) {
+                valorResultado.textContent = limiteFinal.toFixed(5);
+                detallesResultado.innerHTML = `El valor se aproxima a ${limiteFinal.toFixed(5)}.`;
+            } else {
+                valorResultado.textContent = limiteFinal;
+                let detalleMsg = '';
+                if (limiteFinal === 'Infinito / No Existe') {
+                    detalleMsg = `Se aproxima a infinito, por lo que el límite no existe como un número finito.`;
+                } else if (limiteFinal === 'No Existe') {
+                    detalleMsg = `Los límites laterales difieren o hay un salto.`;
+                } else {
+                    detalleMsg = `<span class="error">El límite no pudo ser determinado o hay un error.</span>`;
+                }
+                detallesResultado.innerHTML = detalleMsg;
+            }
+            detallesResultado.insertAdjacentHTML('afterbegin', `<p>Calculando $\lim_{x \\to ${limiteDisplay}${direccionDisplay}} f(x)$...</p>`);
+            graficarFuncion(funcionStr, limiteA, isInfiniteLimit);
+        }
+        function graficarFuncion(funcionStr, limiteA, isInfiniteLimit) {
+            const ctx = document.getElementById('graficaFuncion').getContext('2d');
+            if (chartInstance) {
+                chartInstance.destroy();
+            }
+            let func;
+            try {
+                func = math.compile(funcionStr);
+            } catch (e) {
+                return;
+            }
+            const points = 1000;
+            let rangeX = { min: -10, max: 10 };
+            if (!isInfiniteLimit && limiteA !== null) {
+                rangeX.min = parseFloat(limiteA) - 5;
+                rangeX.max = parseFloat(limiteA) + 5;
+            } else if (isInfiniteLimit) {
+                 const sign = limiteA === Infinity ? 1 : -1;
+                 rangeX.min = sign === 1 ? 0 : -100;
+                 rangeX.max = sign === 1 ? 100 : 0;
+            }
+            const data = [];
+            for (let i = 0; i < points; i++) {
+                const x = rangeX.min + (rangeX.max - rangeX.min) * (i / (points - 1));
+                let y;
+                try {
+                    y = func.evaluate({ x: x });
+                    if (Math.abs(y) > 500) y = NaN;
+                } catch (e) {
+                    y = NaN;
+                }
+                data.push({ x: x, y: y });
+            }
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    datasets: [{
+                        label: `f(x) = ${funcionStr}`,
+                        data: data,
+                        borderColor: '#3498db',
+                        borderWidth: 2,
+                        fill: false,
+                        pointRadius: 0,
+                        tension: 0.1,
+                        segment: {
+                            borderColor: ctx => isNaN(ctx.p0.parsed.y) || isNaN(ctx.p1.parsed.y) ? 'transparent' : '#3498db',
+                            borderDash: ctx => isNaN(ctx.p0.parsed.y) || isNaN(ctx.p1.parsed.y) ? [6, 6] : undefined,
+                        }
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            type: 'linear',
+                            position: 'bottom',
+                            title: { display: true, text: 'x' }
+                        },
+                        y: {
+                            title: { display: true, text: 'f(x)' }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: true },
+                        tooltip: { mode: 'index', intersect: false }
+                    }
+                }
+            });
+        }
+        // Función para abrir los PDFs
+        function abrirPDF(nombreArchivo) {
+            window.open(nombreArchivo, '_blank');
+        }
+        // --- CÓDIGO JUEGO DE PREGUNTAS ---
+        const preguntas = {
+            1: [
+                {
+                    pregunta: "¿Cuál es el límite de la siguiente función cuando $x \\to 3$?",
+                    funcion: "x^2 + 2",
+                    limite: 3,
+                    opciones: ["8", "11", "10", "9"],
+                    respuestaCorrecta: "11"
+                },
+                {
+                    pregunta: "¿Cuál es el límite de la función cuando $x \\to 1$?",
+                    funcion: "5x - 3",
+                    limite: 1,
+                    opciones: ["3", "2", "1", "0"],
+                    respuestaCorrecta: "2"
+                },
+                {
+                    pregunta: "¿Límite de la función constante $f(x)=7$ cuando $x \\to 5$?",
+                    funcion: "7",
+                    limite: 5,
+                    opciones: ["5", "12", "7", "0"],
+                    respuestaCorrecta: "7"
+                },
+                {
+                    pregunta: "¿Cuál es el límite de $x^3$ cuando $x \\to 2$?",
+                    funcion: "x^3",
+                    limite: 2,
+                    opciones: ["4", "6", "8", "10"],
+                    respuestaCorrecta: "8"
+                },
+                {
+                    pregunta: "¿Cuál es el límite de $\\sqrt{x+4}$ cuando $x \\to 5$?",
+                    funcion: "sqrt(x+4)",
+                    limite: 5,
+                    opciones: ["3", "5", "9", "25"],
+                    respuestaCorrecta: "3"
+                },
+                {
+                    pregunta: "¿Cuál es el límite de $2x^2 - x + 1$ cuando $x \\to 0$?",
+                    funcion: "2*x^2 - x + 1",
+                    limite: 0,
+                    opciones: ["2", "0", "1", "-1"],
+                    respuestaCorrecta: "1"
+                },
+                {
+                    pregunta: "¿Cuál es el límite de la función cuando $x \\to 10$?",
+                    funcion: "x/2",
+                    limite: 10,
+                    opciones: ["10", "5", "2", "20"],
+                    respuestaCorrecta: "5"
+                },
+                {
+                    pregunta: "¿Cuál es el límite de la función $e^x$ cuando $x \\to 0$?",
+                    funcion: "e^x",
+                    limite: 0,
+                    opciones: ["e", "0", "1", "$\\infty$"],
+                    respuestaCorrecta: "1"
+                },
+                {
+                    pregunta: "¿Cuál es el límite de $3x - 1$ cuando $x \\to -1$?",
+                    funcion: "3*x - 1",
+                    limite: -1,
+                    opciones: ["-4", "-2", "2", "4"],
+                    respuestaCorrecta: "-4"
+                },
+                {
+                    pregunta: "¿Cuál es el límite de $x^4 + 1$ cuando $x \\to 1$?",
+                    funcion: "x^4 + 1",
+                    limite: 1,
+                    opciones: ["1", "0", "2", "5"],
+                    respuestaCorrecta: "2"
+                }
+            ],
+            2: [
+                {
+                    pregunta: "¿Cuál es el límite de la función cuando $x \\to 2$?",
+                    funcion: "\\frac{x^2 - 4}{x - 2}",
+                    limite: 2,
+                    opciones: ["0", "2", "4", "$\\infty$"],
+                    respuestaCorrecta: "4"
+                },
+                {
+                    pregunta: "¿Cuál es el límite de la función cuando $x \\to 1$?",
+                    funcion: "\\frac{x^2 - 1}{x - 1}",
+                    limite: 1,
+                    opciones: ["0", "1", "2", "-2"],
+                    respuestaCorrecta: "2"
+                },
+                {
+                    pregunta: "¿Cuál es el límite de $\\frac{x^3 - 8}{x - 2}$ cuando $x \\to 2$?",
+                    funcion: "\\frac{x^3 - 8}{x - 2}",
+                    limite: 2,
+                    opciones: ["12", "8", "4", "6"],
+                    respuestaCorrecta: "12"
+                },
+                {
+                    pregunta: "¿Cuál es el límite de $\\frac{x^2 + x - 6}{x - 2}$ cuando $x \\to 2$?",
+                    funcion: "\\frac{x^2 + x - 6}{x - 2}",
+                    limite: 2,
+                    opciones: ["3", "4", "5", "6"],
+                    respuestaCorrecta: "5"
+                },
+                {
+                    pregunta: "¿Cuál es el límite de $\\frac{x^2 - 9}{x + 3}$ cuando $x \\to -3$?",
+                    funcion: "\\frac{x^2 - 9}{x + 3}",
+                    limite: -3,
+                    opciones: ["6", "0", "-6", "-3"],
+                    respuestaCorrecta: "-6"
+                },
+                {
+                    pregunta: "¿Cuál es el límite de $\\frac{x^2 - 2x}{x}$ cuando $x \\to 0$?",
+                    funcion: "\\frac{x^2 - 2x}{x}",
+                    limite: 0,
+                    opciones: ["0", "-2", "2", "1"],
+                    respuestaCorrecta: "-2"
+                },
+                {
+                    pregunta: "¿Cuál es el límite de $\\frac{x^2 + 5x}{x}$ cuando $x \\to 0$?",
+                    funcion: "\\frac{x^2 + 5x}{x}",
+                    limite: 0,
+                    opciones: ["1", "0", "5", "$\\infty$"],
+                    respuestaCorrecta: "5"
+                },
+                {
+                    pregunta: "¿Cuál es el límite de $\\frac{\\sqrt{x} - 2}{x - 4}$ cuando $x \\to 4$?",
+                    funcion: "\\frac{\\sqrt{x} - 2}{x - 4}",
+                    limite: 4,
+                    opciones: ["1/2", "1/4", "1/8", "0"],
+                    respuestaCorrecta: "1/4"
+                },
+                {
+                    pregunta: "¿Cuál es el límite de $\\frac{x^2 - 16}{x - 4}$ cuando $x \\to 4$?",
+                    funcion: "\\frac{x^2 - 16}{x - 4}",
+                    limite: 4,
+                    opciones: ["0", "4", "8", "$\\infty$"],
+                    respuestaCorrecta: "8"
+                },
+                {
+                    pregunta: "¿Cuál es el límite de $\\frac{2x^2 - 5x + 3}{x - 1}$ cuando $x \\to 1$?",
+                    funcion: "\\frac{2x^2 - 5x + 3}{x - 1}",
+                    limite: 1,
+                    opciones: ["1", "0", "-1", "2"],
+                    respuestaCorrecta: "-1"
+                }
+            ],
+            3: [
+                {
+                    pregunta: "¿Cuál es el límite de la función cuando $x \\to \\infty$?",
+                    funcion: "\\frac{2x^2 + 3}{x^2 + 1}",
+                    limite: "$\\infty$",
+                    opciones: ["0", "1", "2", "$\\infty$"],
+                    respuestaCorrecta: "2"
+                },
+                {
+                    pregunta: "¿Cuál es el límite de $\\frac{3x + 1}{x^2 + 2}$ cuando $x \\to \\infty$?",
+                    funcion: "\\frac{3x + 1}{x^2 + 2}",
+                    limite: "$\\infty$",
+                    opciones: ["0", "3", "1", "$\\infty$"],
+                    respuestaCorrecta: "0"
+                },
+                {
+                    pregunta: "¿Cuál es el límite de $\\frac{x^3 - 5}{x^2 + 1}$ cuando $x \\to \\infty$?",
+                    funcion: "\\frac{x^3 - 5}{x^2 + 1}",
+                    limite: "$\\infty$",
+                    opciones: ["0", "1", "-5", "$\\infty$"],
+                    respuestaCorrecta: "$\\infty$"
+                },
+                {
+                    pregunta: "¿Cuál es el límite de $\\frac{1}{x-1}$ cuando $x \\to 1^+$?",
+                    funcion: "\\frac{1}{x-1}",
+                    limite: "1^+",
+                    opciones: ["0", "1", "$-\\infty$", "$\\infty$"],
+                    respuestaCorrecta: "$\\infty$"
+                },
+                {
+                    pregunta: "¿Cuál es el límite de $\\frac{4x^2}{2x^2 - 1}$ cuando $x \\to \\infty$?",
+                    funcion: "\\frac{4x^2}{2x^2 - 1}",
+                    limite: "$\\infty$",
+                    opciones: ["4", "2", "0", "1/2"],
+                    respuestaCorrecta: "2"
+                },
+                {
+                    pregunta: "¿Cuál es el límite de $\\frac{x^5}{x^4 + 1}$ cuando $x \\to -\\infty$?",
+                    funcion: "\\frac{x^5}{x^4 + 1}",
+                    limite: "$-\\infty$",
+                    opciones: ["0", "$\\infty$", "$-\\infty$", "1"],
+                    respuestaCorrecta: "$-\\infty$"
+                },
+                {
+                    pregunta: "¿Cuál es el límite de $\\frac{5}{x} - 3$ cuando $x \\to \\infty$?",
+                    funcion: "\\frac{5}{x} - 3",
+                    limite: "$\\infty$",
+                    opciones: ["5", "0", "-3", "$\\infty$"],
+                    respuestaCorrecta: "-3"
+                },
+                {
+                    pregunta: "¿Cuál es el límite de $\\frac{x+1}{x}$ cuando $x \\to \\infty$?",
+                    funcion: "\\frac{x+1}{x}",
+                    limite: "$\\infty$",
+                    opciones: ["0", "1", "$\\infty$", "2"],
+                    respuestaCorrecta: "1"
+                },
+                {
+                    pregunta: "¿Cuál es el límite de $\\frac{\\sin(x)}{x}$ cuando $x \\to \\infty$?",
+                    funcion: "\\frac{\\sin(x)}{x}",
+                    limite: "$\\infty$",
+                    opciones: ["1", "0", "$\\infty$", "Indefinido"],
+                    respuestaCorrecta: "0"
+                },
+                {
+                    pregunta: "¿Cuál es el límite de $\\frac{1}{x^2}$ cuando $x \\to 0$?",
+                    funcion: "\\frac{1}{x^2}",
+                    limite: "0",
+                    opciones: ["0", "1", "$\\infty$", "$-\\infty$"],
+                    respuestaCorrecta: "$\\infty$"
+                }
+            ]
+        };
+        let nivelActual = 1;
+        let preguntaActual = 0;
+        let puntuacion = 0;
+        let nombreUsuario = '';
+        let graficoPregunta;
+        document.getElementById('iniciarJuegoBtn').onclick = function() {
+            nombreUsuario = document.getElementById('nombreUsuarioInput').value.trim();
+            if (nombreUsuario.length < 3) {
+                alert('Por favor, ingresa un nombre válido (mínimo 3 caracteres).');
+                return;
+            }
+            cerrarModal('iniciarJuegoModal');
+            abrirModal('juegoModal');
+            document.getElementById('resultadoFinalCard').style.display = 'none';
+            document.getElementById('juegoContainer').style.display = 'block';
+            resetearJuego(1);
+            cargarPregunta();
+        };
+        function abrirJuegoModalInicio() {
+            abrirModal('iniciarJuegoModal');
+        }
+        function resetearJuego(nivel) {
+            nivelActual = nivel;
+            preguntaActual = 0;
+            puntuacion = 0;
+            document.getElementById('btnNivel1').disabled = false;
+            document.getElementById('btnNivel2').disabled = true;
+            document.getElementById('btnNivel3').disabled = true;
+            document.getElementById('btnNivel1').classList.remove('activo');
+            document.getElementById('btnNivel2').classList.remove('activo');
+            document.getElementById('btnNivel3').classList.remove('activo');
+            document.getElementById('btnNivel' + nivel).classList.add('activo');
+            document.getElementById('nivelActualDisplay').textContent = nivel;
+            document.getElementById('puntuacionJuego').textContent = puntuacion;
+            document.getElementById('totalPreguntasContador').textContent = preguntas[nivel].length;
+            if (graficoPregunta) {
+                graficoPregunta.destroy();
+                document.getElementById('graficaPreguntaContainer').style.display = 'none';
+            }
+        }
+        function cambiarNivel(nivel) {
+            if (nivel in preguntas) {
+                resetearJuego(nivel);
+                cargarPregunta();
+            } else {
+                alert('Nivel no disponible.');
+            }
+        }
+        function cargarPregunta() {
+            const nivel = preguntas[nivelActual];
+            if (preguntaActual >= nivel.length) {
+                return gestionarFinNivel();
+            }
+            const preguntaObj = nivel[preguntaActual];
+            document.getElementById('preguntaActualContador').textContent = preguntaActual + 1;
+            document.getElementById('preguntaTexto').textContent = preguntaObj.pregunta;
+            const operacionHTML = `$$\\lim_{x \\to ${preguntaObj.limite}} ${preguntaObj.funcion}$$`;
+            document.getElementById('juegoOperacion').innerHTML = operacionHTML;
+            MathJax.typesetPromise([document.getElementById('juegoOperacion')]);
+            const graficaContainer = document.getElementById('graficaPreguntaContainer');
+            if (nivelActual === 1) {
+                graficaContainer.style.display = 'block';
+                graficarPregunta(preguntaObj.funcion, preguntaObj.limite);
+            } else {
+                graficaContainer.style.display = 'none';
+                if (graficoPregunta) graficoPregunta.destroy();
+            }
+            const opcionesContainer = document.getElementById('opcionesContainer');
+            opcionesContainer.innerHTML = '';
+            preguntaObj.opciones.forEach(opcion => {
+                const button = document.createElement('button');
+                button.className = 'opcion';
+                button.textContent = opcion;
+                button.onclick = () => verificarRespuesta(button, opcion, preguntaObj.respuestaCorrecta);
+                opcionesContainer.appendChild(button);
+            });
+            document.getElementById('resultadoJuego').textContent = '';
+            document.getElementById('siguientePreguntaBtn').style.display = 'none';
+            opcionesContainer.querySelectorAll('.opcion').forEach(btn => btn.disabled = false);
+        }
+        function verificarRespuesta(boton, seleccion, correcta) {
+            const opciones = document.getElementById('opcionesContainer').querySelectorAll('.opcion');
+            opciones.forEach(btn => btn.disabled = true);
+            const resultadoDiv = document.getElementById('resultadoJuego');
+            if (seleccion === correcta) {
+                boton.classList.add('correcta');
+                resultadoDiv.textContent = '¡Correcto! ✅';
+                resultadoDiv.style.color = '#2ecc71';
+                puntuacion++;
+            } else {
+                boton.classList.add('incorrecta');
+                opciones.forEach(btn => {
+                    if (btn.textContent === correcta) {
+                        btn.classList.add('correcta');
+                    }
+                });
+                resultadoDiv.textContent = 'Incorrecto. La respuesta es: ' + correcta + ' ❌';
+                resultadoDiv.style.color = '#e74c3c';
+            }
+            document.getElementById('puntuacionJuego').textContent = puntuacion;
+            document.getElementById('siguientePreguntaBtn').style.display = 'block';
+        }
+        document.getElementById('siguientePreguntaBtn').onclick = function() {
+            preguntaActual++;
+            const nivel = preguntas[nivelActual];
+            if (preguntaActual < nivel.length) {
+                cargarPregunta();
+            } else {
+                gestionarFinNivel();
+            }
+        };
+        function gestionarFinNivel() {
+            const totalPreguntas = preguntas[nivelActual].length;
+            const porcentaje = (puntuacion / totalPreguntas) * 100;
+            document.getElementById('juegoContainer').style.display = 'none';
+            if (nivelActual === 1) {
+                if (porcentaje >= 60) {
+                    alert(`¡Nivel 1 completado! Obtuviste ${puntuacion}/${totalPreguntas}. Puedes pasar al Nivel 2.`);
+                    document.getElementById('btnNivel2').disabled = false;
+                } else {
+                    alert(`Nivel 1 fallado. Necesitas al menos el 60% para avanzar. Obtuviste ${puntuacion}/${totalPreguntas}. Intenta de nuevo.`);
+                    resetearJuego(1);
+                    cargarPregunta();
+                }
+            } else if (nivelActual === 2) {
+                if (porcentaje >= 60) {
+                    alert(`¡Nivel 2 completado! Obtuviste ${puntuacion}/${totalPreguntas}. Puedes pasar al Nivel 3.`);
+                    document.getElementById('btnNivel3').disabled = false;
+                } else {
+                    alert(`Nivel 2 fallado. Necesitas al menos el 60% para avanzar. Obtuviste ${puntuacion}/${totalPreguntas}. Intenta de nuevo.`);
+                    resetearJuego(2);
+                    cargarPregunta();
+                }
+            } else if (nivelActual === 3) {
+                document.getElementById('nombreUsuarioFinal').textContent = nombreUsuario;
+                document.getElementById('totalScoreFinal').textContent = `${puntuacion}/${totalPreguntas} (${porcentaje.toFixed(2)}%)`;
+                document.getElementById('resultadoFinalCard').style.display = 'block';
+            }
+        }
+        function graficarPregunta(funcionStr, limite) {
+            const canvas = document.getElementById('graficaPreguntaCanvas');
+            if (graficoPregunta) {
+                graficoPregunta.destroy();
+            }
+            try {
+                const expr = math.parse(funcionStr);
+                const a = parseFloat(limite);
+                let xMin = a - 4;
+                let xMax = a + 4;
+                const data = [];
+                for (let x = xMin; x <= xMax; x += 0.05) {
+                    try {
+                        const y = expr.evaluate({ x: x });
+                        if (isFinite(y)) {
+                            data.push({ x: x, y: y });
+                        }
+                    } catch (e) {
+                        // Ignorar
+                    }
+                }
+                let limiteY = "N/A";
+                try {
+                    limiteY = expr.evaluate({ x: a });
+                } catch (e) {
+                    // Ignorar
+                }
+                graficoPregunta = new Chart(canvas, {
+                    type: 'line',
+                    data: {
+                        datasets: [
+                            {
+                                label: `f(x) = ${funcionStr}`,
+                                data: data,
+                                borderColor: 'rgb(54, 162, 235)',
+                                backgroundColor: 'rgba(54, 162, 235, 0.2)',
+                                borderWidth: 3,
+                                tension: 0.3,
+                                fill: true,
+                                pointRadius: 0,
+                            },
+                            ...(isFinite(limiteY) ? [{
+                                label: `Límite en x = ${a}`,
+                                data: [{ x: a, y: limiteY }],
+                                borderColor: 'rgb(255, 99, 132)',
+                                backgroundColor: 'rgb(255, 99, 132)',
+                                pointRadius: 8,
+                                pointStyle: 'crossRot',
+                                pointBorderWidth: 3,
+                            }] : [])
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            x: {
+                                type: 'linear',
+                                position: 'bottom',
+                                title: {
+                                    display: true,
+                                    text: 'x',
+                                    font: { size: 14, weight: 'bold' },
+                                    color: '#34495e'
+                                },
+                                grid: { color: 'rgba(0, 0, 0, 0.1)' },
+                                ticks: { color: '#34495e', font: { size: 12 } }
+                            },
+                            y: {
+                                title: {
+                                    display: true,
+                                    text: 'f(x)',
+                                    font: { size: 14, weight: 'bold' },
+                                    color: '#34495e'
+                                },
+                                grid: { color: 'rgba(0, 0, 0, 0.1)' },
+                                ticks: { color: '#34495e', font: { size: 12 } }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                display: true,
+                                position: 'top',
+                                labels: {
+                                    font: { size: 14, weight: 'bold' },
+                                    color: '#2c3e50'
+                                }
+                            },
+                            tooltip: {
+                                enabled: true,
+                                backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                                titleFont: { size: 14 },
+                                bodyFont: { size: 14 }
+                            }
+                        }
+                    }
+                });
+            } catch (error) {
+                console.error('Error al graficar:', error);
+                if (graficoPregunta) graficoPregunta.destroy();
+                document.getElementById('graficaPreguntaContainer').style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
